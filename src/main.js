@@ -1,7 +1,6 @@
 function calculateSimpleRevenue(purchase, _product) {
     const { discount, sale_price, quantity } = purchase;
     const discountCoefficient = 1 - (discount / 100);
-
     return sale_price * quantity * discountCoefficient;
 }
 
@@ -60,7 +59,6 @@ function analyzeSalesData(data, options) {
         const seller = sellerIndex[record.seller_id];
 
         seller.sales_count += 1;
-        seller.revenue += record.total_amount;
 
         record.items.forEach(item => {
             const product = productIndex[item.sku];
@@ -69,12 +67,12 @@ function analyzeSalesData(data, options) {
             const revenue = calculateRevenue(item, product);
             const profit = revenue - cost;
 
+            seller.revenue += revenue;   // ✅ теперь через calculateRevenue
             seller.profit += profit;
 
             if (!seller.products_sold[item.sku]) {
                 seller.products_sold[item.sku] = 0;
             }
-
             seller.products_sold[item.sku] += item.quantity;
         });
     });
