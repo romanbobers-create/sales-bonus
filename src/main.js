@@ -1,9 +1,23 @@
+/**
+ * Функция для расчета выручки
+ * @param purchase запись о покупке
+ * @param _product карточка товара
+ * @returns {number}
+ */
 function calculateSimpleRevenue(purchase, _product) {
-    const { discount, sale_price, quantity } = purchase;
-    const discountCoefficient = 1 - (discount / 100);
-    return sale_price * quantity * discountCoefficient;
+   const { discount, sale_price, quantity } = purchase;
+   const discountCoefficient = 1 - (discount / 100);
+
+   return sale_price * quantity * discountCoefficient;
 }
 
+/**
+ * Функция для расчета бонусов
+ * @param index порядковый номер в отсортированном массиве
+ * @param total общее число продавцов
+ * @param seller карточка продавца
+ * @returns {number}
+ */
 function calculateBonusByProfit(index, total, seller) {
     const { profit } = seller;
 
@@ -18,6 +32,12 @@ function calculateBonusByProfit(index, total, seller) {
     }
 }
 
+/**
+ * Функция для анализа данных продаж
+ * @param data
+ * @param options
+ * @returns {{revenue, top_products, bonus, name, sales_count, profit, seller_id}[]}
+ */
 function analyzeSalesData(data, options) {
     if (
         !data
@@ -59,6 +79,7 @@ function analyzeSalesData(data, options) {
         const seller = sellerIndex[record.seller_id];
 
         seller.sales_count += 1;
+        seller.revenue += record.total_amount;   // ← v1: сумма total_amount
 
         record.items.forEach(item => {
             const product = productIndex[item.sku];
@@ -67,7 +88,6 @@ function analyzeSalesData(data, options) {
             const revenue = calculateRevenue(item, product);
             const profit = revenue - cost;
 
-            seller.revenue += revenue;   // ✅ теперь через calculateRevenue
             seller.profit += profit;
 
             if (!seller.products_sold[item.sku]) {
